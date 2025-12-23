@@ -3,20 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Retrograin - Film Emulation</title>
+    <title>RETROGRAIN - Film Emulation System</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Michroma&family=Nanum+Myeongjo:wght@400;700&family=Commit+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --black: #000000;
-            --white: #ffffff;
-            --gray-light: #cccccc;
-            --gray-dark: #666666;
-            --gray-darker: #1a1a1a;
-            --red: #dc2626;
-            --red-hover: #ff4444;
-            --bg-tint: #0f0f0f;
+            --cream: #F5F1E8;
+            --cream-dark: #E8E4DB;
+            --olive: #6B7D5C;
+            --olive-dark: #5A6B4D;
+            --burnt-orange: #D4793B;
+            --brown: #8B6F47;
+            --muted-blue: #5B7C99;
+            --charcoal: #3A3A3A;
+            --warm-gray: #C8BFB0;
+            --shadow: rgba(0, 0, 0, 0.15);
+            --shadow-strong: rgba(0, 0, 0, 0.25);
         }
 
         * {
@@ -26,11 +29,25 @@
         }
 
         body {
-            font-family: 'Nanum Myeongjo', serif;
-            background: var(--black);
-            color: var(--white);
+            font-family: 'IBM Plex Sans', sans-serif;
+            background: var(--cream);
+            color: var(--charcoal);
             overflow-x: hidden;
             min-height: 100vh;
+            position: relative;
+        }
+
+        /* Subtle noise texture overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 9999;
         }
 
         .app-container {
@@ -42,146 +59,201 @@
         /* Header */
         .app-header {
             position: absolute;
-            top: 24px;
-            left: 24px;
+            top: 32px;
+            left: 32px;
             z-index: 100;
         }
 
         .app-title {
-            font-family: 'Michroma', sans-serif;
-            font-size: 20px;
-            color: var(--white);
-            padding: 8px 16px;
-            border: 1px solid var(--white);
-            border-radius: 8px;
-            background: var(--black);
-            letter-spacing: 2px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--charcoal);
+            padding: 12px 24px;
+            background: var(--cream);
+            border: 2px solid var(--brown);
+            border-radius: 2px;
+            box-shadow: 3px 3px 0 var(--shadow);
+            letter-spacing: 3px;
+            position: relative;
+        }
+
+        .app-title::before {
+            content: '';
+            position: absolute;
+            top: -6px;
+            left: -6px;
+            right: -6px;
+            bottom: -6px;
+            border: 1px dashed var(--warm-gray);
+            border-radius: 4px;
+            pointer-events: none;
         }
 
         /* Sidebar */
         .sidebar {
-            width: 280px;
+            width: 340px;
             height: 100vh;
-            border-right: 1px solid var(--white);
+            background: var(--cream-dark);
+            border-right: 3px solid var(--brown);
             overflow-y: auto;
             overflow-x: hidden;
-            padding: 80px 20px 20px 20px;
+            padding: 120px 24px 24px 24px;
             transition: transform 300ms ease-in-out;
+            box-shadow: inset -3px 0 8px var(--shadow);
         }
 
         .sidebar::-webkit-scrollbar {
-            width: 4px;
+            width: 8px;
         }
 
         .sidebar::-webkit-scrollbar-track {
-            background: var(--black);
+            background: var(--cream-dark);
         }
 
         .sidebar::-webkit-scrollbar-thumb {
-            background: var(--gray-dark);
-            border-radius: 2px;
+            background: var(--brown);
+            border-radius: 1px;
         }
 
         .section-header {
-            font-family: 'Michroma', sans-serif;
-            font-size: 14px;
-            color: var(--white);
-            margin-bottom: 16px;
-            letter-spacing: 1px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--olive-dark);
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding-bottom: 8px;
+            border-bottom: 2px dashed var(--warm-gray);
         }
 
         /* Film Presets */
         .presets-container {
-            margin-bottom: 32px;
+            margin-bottom: 40px;
         }
 
         .preset-card {
-            width: 240px;
-            height: 80px;
-            background: var(--black);
-            border: 1px solid var(--white);
-            border-radius: 4px;
-            padding: 12px;
+            width: 100%;
+            background: var(--cream);
+            border: 2px solid var(--olive);
+            border-radius: 3px;
+            padding: 16px;
             margin-bottom: 12px;
             cursor: pointer;
-            transition: all 200ms ease;
+            transition: all 150ms ease;
             position: relative;
+            box-shadow: 2px 2px 0 var(--shadow);
+        }
+
+        .preset-card::after {
+            content: '';
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 8px;
+            height: 8px;
+            background: var(--olive);
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 150ms ease;
         }
 
         .preset-card:hover {
-            border-color: var(--red);
-            box-shadow: 0 0 12px rgba(220, 38, 38, 0.4);
+            border-color: var(--burnt-orange);
+            box-shadow: 3px 3px 0 var(--shadow-strong);
+            transform: translate(-1px, -1px);
         }
 
         .preset-card.active {
-            border-color: var(--red);
-            background: var(--bg-tint);
+            border-color: var(--burnt-orange);
+            background: linear-gradient(135deg, var(--cream) 0%, #FFF8F0 100%);
+            box-shadow: inset 0 0 0 1px var(--burnt-orange), 3px 3px 0 var(--shadow-strong);
+        }
+
+        .preset-card.active::after {
+            opacity: 1;
+            background: var(--burnt-orange);
         }
 
         .preset-name {
-            font-family: 'Michroma', sans-serif;
+            font-family: 'IBM Plex Mono', monospace;
             font-size: 13px;
-            color: var(--white);
-            font-weight: bold;
+            color: var(--charcoal);
+            font-weight: 600;
             margin-bottom: 6px;
             letter-spacing: 0.5px;
         }
 
         .preset-description {
-            font-family: 'Nanum Myeongjo', serif;
+            font-family: 'IBM Plex Sans', sans-serif;
             font-size: 10px;
-            color: var(--gray-light);
-            margin-bottom: 8px;
-            line-height: 1.3;
+            color: var(--brown);
+            margin-bottom: 10px;
+            line-height: 1.4;
         }
 
         .grain-indicator {
-            width: 200px;
-            height: 3px;
-            background: var(--gray-darker);
-            border-radius: 2px;
+            width: 100%;
+            height: 4px;
+            background: var(--warm-gray);
+            border-radius: 1px;
             overflow: hidden;
+            border: 1px solid rgba(0, 0, 0, 0.1);
         }
 
         .grain-indicator-fill {
             height: 100%;
-            background: var(--red);
+            background: linear-gradient(90deg, var(--olive) 0%, var(--burnt-orange) 100%);
             transition: width 300ms ease;
         }
 
         /* Separator */
         .separator {
             width: 100%;
-            height: 1px;
-            background: var(--white);
-            margin: 20px 0;
+            height: 2px;
+            background: transparent;
+            border-top: 2px dashed var(--warm-gray);
+            margin: 32px 0;
         }
 
         /* Adjustments */
         .adjustments-container {
-            margin-bottom: 20px;
+            margin-bottom: 24px;
         }
 
         .accordion-section {
-            margin-bottom: 16px;
+            margin-bottom: 20px;
         }
 
         .accordion-header {
-            font-family: 'Michroma', sans-serif;
-            font-size: 11px;
-            color: var(--white);
-            padding: 8px 0;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--charcoal);
+            padding: 10px 12px;
             cursor: pointer;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            letter-spacing: 0.5px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            background: var(--cream);
+            border: 2px solid var(--muted-blue);
+            border-radius: 2px;
+            transition: all 150ms ease;
+        }
+
+        .accordion-header:hover {
+            background: var(--cream-dark);
+            border-color: var(--olive);
         }
 
         .accordion-header::after {
             content: '▼';
             font-size: 8px;
             transition: transform 200ms ease;
+            color: var(--muted-blue);
         }
 
         .accordion-header.collapsed::after {
@@ -189,151 +261,183 @@
         }
 
         .accordion-content {
-            padding: 12px 0;
-            max-height: 500px;
+            padding: 16px 12px;
+            max-height: 600px;
             overflow: hidden;
             transition: max-height 300ms ease-in-out;
+            background: rgba(255, 255, 255, 0.3);
+            border-left: 2px solid var(--warm-gray);
+            border-right: 2px solid var(--warm-gray);
+            border-bottom: 2px solid var(--warm-gray);
         }
 
         .accordion-content.collapsed {
             max-height: 0;
-            padding: 0;
+            padding: 0 12px;
         }
 
         .control-group {
-            margin-bottom: 16px;
+            margin-bottom: 20px;
         }
 
         .control-label {
-            font-family: 'Nanum Myeongjo', serif;
+            font-family: 'IBM Plex Mono', monospace;
             font-size: 9px;
-            color: var(--gray-light);
-            margin-bottom: 6px;
+            color: var(--brown);
+            margin-bottom: 8px;
             display: block;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 1px;
+            font-weight: 500;
         }
 
+        /* Analog-style slider with tick marks */
         .slider {
             width: 100%;
-            height: 4px;
-            background: var(--gray-darker);
-            border-radius: 2px;
+            height: 6px;
+            background: linear-gradient(to bottom, #D8D4CC 0%, #E8E4DC 50%, #D8D4CC 100%);
+            border: 1px solid var(--brown);
+            border-radius: 1px;
             outline: none;
             -webkit-appearance: none;
             appearance: none;
             cursor: pointer;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.15);
+            position: relative;
         }
 
         .slider::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            width: 16px;
-            height: 16px;
-            background: var(--white);
-            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, var(--cream) 0%, var(--cream-dark) 100%);
+            border: 2px solid var(--olive-dark);
+            border-radius: 2px;
             cursor: pointer;
-            transition: all 200ms ease;
+            transition: all 150ms ease;
+            box-shadow: 2px 2px 4px var(--shadow), inset 0 -1px 2px rgba(0, 0, 0, 0.1);
         }
 
         .slider::-webkit-slider-thumb:hover {
-            background: var(--red);
-            width: 18px;
-            height: 18px;
+            border-color: var(--burnt-orange);
+            box-shadow: 3px 3px 6px var(--shadow-strong), inset 0 -1px 2px rgba(0, 0, 0, 0.1);
+            transform: scale(1.1);
+        }
+
+        .slider::-webkit-slider-thumb:active {
+            box-shadow: 1px 1px 2px var(--shadow), inset 0 1px 3px rgba(0, 0, 0, 0.2);
         }
 
         .slider::-moz-range-thumb {
-            width: 16px;
-            height: 16px;
-            background: var(--white);
-            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, var(--cream) 0%, var(--cream-dark) 100%);
+            border: 2px solid var(--olive-dark);
+            border-radius: 2px;
             cursor: pointer;
-            border: none;
-            transition: all 200ms ease;
+            transition: all 150ms ease;
+            box-shadow: 2px 2px 4px var(--shadow), inset 0 -1px 2px rgba(0, 0, 0, 0.1);
         }
 
         .slider::-moz-range-thumb:hover {
-            background: var(--red);
-            width: 18px;
-            height: 18px;
+            border-color: var(--burnt-orange);
+            box-shadow: 3px 3px 6px var(--shadow-strong), inset 0 -1px 2px rgba(0, 0, 0, 0.1);
+            transform: scale(1.1);
         }
 
         .slider-value {
-            font-family: 'Commit Mono', monospace;
-            font-size: 9px;
-            color: var(--gray-light);
-            margin-top: 4px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10px;
+            color: var(--charcoal);
+            margin-top: 6px;
             display: block;
+            font-weight: 500;
         }
 
+        /* Physical toggle switch */
         .toggle-switch {
-            width: 40px;
-            height: 20px;
-            background: var(--gray-darker);
-            border-radius: 10px;
+            width: 50px;
+            height: 24px;
+            background: linear-gradient(to bottom, #C8BFB0 0%, #D8D4CC 50%, #C8BFB0 100%);
+            border: 2px solid var(--brown);
+            border-radius: 2px;
             position: relative;
             cursor: pointer;
             transition: background 200ms ease;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.15);
         }
 
         .toggle-switch.active {
-            background: var(--red);
+            background: linear-gradient(to bottom, var(--olive) 0%, #7A8E6A 50%, var(--olive) 100%);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.25), 0 0 8px rgba(107, 125, 92, 0.4);
         }
 
         .toggle-switch-thumb {
-            width: 16px;
-            height: 16px;
-            background: var(--white);
-            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            background: linear-gradient(135deg, var(--cream) 0%, var(--cream-dark) 100%);
+            border: 2px solid var(--charcoal);
+            border-radius: 1px;
             position: absolute;
-            top: 2px;
+            top: 1px;
             left: 2px;
             transition: left 200ms ease;
+            box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.2);
         }
 
         .toggle-switch.active .toggle-switch-thumb {
-            left: 22px;
+            left: 26px;
+            border-color: var(--cream);
         }
 
         .dropdown {
             width: 100%;
-            background: var(--black);
-            color: var(--white);
-            border: 1px solid var(--white);
-            border-radius: 4px;
-            padding: 6px 8px;
-            font-family: 'Commit Mono', monospace;
-            font-size: 9px;
+            background: var(--cream);
+            color: var(--charcoal);
+            border: 2px solid var(--olive);
+            border-radius: 2px;
+            padding: 8px 10px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10px;
             cursor: pointer;
             outline: none;
+            box-shadow: 2px 2px 0 var(--shadow);
+            transition: all 150ms ease;
         }
 
         .dropdown:hover {
-            border-color: var(--red);
+            border-color: var(--burnt-orange);
+        }
+
+        .dropdown:focus {
+            border-color: var(--muted-blue);
+            box-shadow: 0 0 0 3px rgba(91, 124, 153, 0.2);
         }
 
         .grain-preview {
-            width: 40px;
-            height: 40px;
-            background: var(--black);
-            border: 1px solid var(--white);
-            border-radius: 4px;
-            margin-top: 8px;
+            width: 48px;
+            height: 48px;
+            background: var(--charcoal);
+            border: 2px solid var(--brown);
+            border-radius: 2px;
+            margin-top: 10px;
+            box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.3);
         }
 
         /* Color Wheels */
         .color-wheels {
             display: flex;
-            gap: 12px;
-            margin-top: 12px;
+            gap: 16px;
+            margin-top: 16px;
             flex-wrap: wrap;
         }
 
         .color-wheel {
-            width: 60px;
-            height: 60px;
+            width: 64px;
+            height: 64px;
             border-radius: 50%;
-            border: 1px solid var(--white);
+            border: 3px solid var(--brown);
             cursor: pointer;
             position: relative;
             background: conic-gradient(
@@ -346,35 +450,54 @@
                 magenta 300deg,
                 red 360deg
             );
+            box-shadow: 3px 3px 8px var(--shadow), inset 0 0 8px rgba(0, 0, 0, 0.2);
+            transition: all 150ms ease;
+        }
+
+        .color-wheel:hover {
+            transform: scale(1.05);
+            box-shadow: 4px 4px 12px var(--shadow-strong), inset 0 0 8px rgba(0, 0, 0, 0.2);
         }
 
         .color-wheel-label {
-            font-family: 'Nanum Myeongjo', serif;
+            font-family: 'IBM Plex Mono', monospace;
             font-size: 8px;
-            color: var(--gray-light);
+            color: var(--brown);
             text-align: center;
-            margin-top: 4px;
+            margin-top: 6px;
             text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
 
         /* Create Profile Button */
         .create-profile-btn {
-            width: 240px;
-            height: 40px;
-            background: var(--red);
-            color: var(--white);
-            border: none;
-            border-radius: 8px;
-            font-family: 'Michroma', sans-serif;
+            width: 100%;
+            height: 48px;
+            background: linear-gradient(135deg, var(--burnt-orange) 0%, #C66D32 100%);
+            color: var(--cream);
+            border: 2px solid var(--brown);
+            border-radius: 3px;
+            font-family: 'IBM Plex Mono', monospace;
             font-size: 11px;
+            font-weight: 600;
             cursor: pointer;
-            margin-top: 20px;
-            transition: background 200ms ease;
-            letter-spacing: 1px;
+            margin-top: 24px;
+            transition: all 150ms ease;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            box-shadow: 3px 3px 0 var(--shadow);
+            position: relative;
         }
 
         .create-profile-btn:hover {
-            background: var(--red-hover);
+            background: linear-gradient(135deg, #E68541 0%, var(--burnt-orange) 100%);
+            box-shadow: 4px 4px 0 var(--shadow-strong);
+            transform: translate(-1px, -1px);
+        }
+
+        .create-profile-btn:active {
+            box-shadow: 1px 1px 0 var(--shadow);
+            transform: translate(2px, 2px);
         }
 
         /* Main Content */
@@ -382,55 +505,96 @@
             flex: 1;
             display: flex;
             flex-direction: column;
-            padding: 24px;
+            padding: 32px;
             overflow: hidden;
             height: 100vh;
+            background: var(--cream);
         }
 
-        /* Preview Area */
+        /* Preview Area - CRT Monitor Style */
         .preview-container {
             flex: 1;
             display: flex;
             align-items: center;
             justify-content: center;
             position: relative;
-            margin-bottom: 24px;
+            margin-bottom: 32px;
             min-height: 0;
             overflow: hidden;
         }
 
         .preview-frame {
-            border: 2px solid var(--white);
-            border-radius: 8px;
+            border: 4px solid var(--charcoal);
+            border-radius: 4px;
             position: relative;
             max-width: 95%;
             max-height: 95%;
-            background: var(--gray-darker);
+            background: #1A1A1A;
             overflow: hidden;
             display: flex;
             align-items: center;
             justify-content: center;
+            box-shadow:
+                inset 0 0 20px rgba(0, 0, 0, 0.5),
+                0 8px 24px var(--shadow-strong),
+                0 0 0 8px var(--brown),
+                0 0 0 10px var(--cream-dark);
+        }
+
+        /* CRT screen effect */
+        .preview-frame::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%,
+                rgba(0, 0, 0, 0.15) 50%
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .preview-frame::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, transparent 0%, rgba(0, 0, 0, 0.3) 100%);
+            pointer-events: none;
+            z-index: 1;
         }
 
         .preview-label {
             position: absolute;
-            top: 12px;
-            left: 12px;
-            font-family: 'Commit Mono', monospace;
+            top: 16px;
+            left: 16px;
+            font-family: 'IBM Plex Mono', monospace;
             font-size: 10px;
-            color: var(--gray-dark);
+            color: var(--olive);
             z-index: 10;
-            letter-spacing: 0.5px;
+            letter-spacing: 1px;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 4px 8px;
+            border-radius: 2px;
         }
 
         .preview-info {
             position: absolute;
-            bottom: 12px;
-            right: 12px;
-            font-family: 'Commit Mono', monospace;
+            bottom: 16px;
+            right: 16px;
+            font-family: 'IBM Plex Mono', monospace;
             font-size: 9px;
-            color: var(--gray-light);
+            color: var(--warm-gray);
             z-index: 10;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 4px 8px;
+            border-radius: 2px;
         }
 
         #preview-canvas {
@@ -440,65 +604,77 @@
             width: auto;
             height: auto;
             object-fit: contain;
+            position: relative;
+            z-index: 0;
         }
 
         .upload-area {
             width: 100%;
             max-width: 600px;
             height: 400px;
-            border: 2px dashed var(--white);
-            border-radius: 8px;
+            border: 3px dashed var(--brown);
+            border-radius: 4px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             cursor: pointer;
             transition: all 200ms ease;
+            background: rgba(255, 255, 255, 0.3);
         }
 
         .upload-area:hover {
-            border-color: var(--red);
-            box-shadow: 0 0 20px rgba(220, 38, 38, 0.3);
+            border-color: var(--burnt-orange);
+            background: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 4px 16px var(--shadow);
         }
 
         .upload-icon {
-            font-size: 48px;
-            margin-bottom: 16px;
-            color: var(--gray-light);
+            font-size: 56px;
+            margin-bottom: 20px;
+            color: var(--brown);
         }
 
         .upload-text {
-            font-family: 'Michroma', sans-serif;
-            font-size: 14px;
-            color: var(--gray-light);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--charcoal);
             margin-bottom: 8px;
+            letter-spacing: 2px;
         }
 
         .upload-subtext {
-            font-family: 'Nanum Myeongjo', serif;
-            font-size: 11px;
-            color: var(--gray-dark);
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 12px;
+            color: var(--brown);
         }
 
         /* Export Section */
         .export-section {
-            border-top: 1px solid var(--white);
-            padding-top: 16px;
+            border-top: 3px solid var(--brown);
+            padding-top: 20px;
             flex-shrink: 0;
+            background: var(--cream-dark);
+            padding: 20px;
+            border-radius: 4px;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.05);
         }
 
         .export-header {
-            font-family: 'Michroma', sans-serif;
-            font-size: 12px;
-            color: var(--white);
-            margin-bottom: 12px;
-            letter-spacing: 1px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--olive-dark);
+            margin-bottom: 16px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
         }
 
         .export-controls {
             display: flex;
             align-items: center;
-            gap: 20px;
+            gap: 24px;
             flex-wrap: wrap;
         }
 
@@ -508,73 +684,99 @@
         }
 
         .format-btn {
-            padding: 8px 16px;
-            background: transparent;
-            border: 1px solid var(--white);
-            border-radius: 4px;
-            color: var(--white);
-            font-family: 'Michroma', sans-serif;
+            padding: 10px 18px;
+            background: var(--cream);
+            border: 2px solid var(--olive);
+            border-radius: 2px;
+            color: var(--charcoal);
+            font-family: 'IBM Plex Mono', monospace;
             font-size: 10px;
+            font-weight: 600;
             cursor: pointer;
-            transition: all 200ms ease;
-            letter-spacing: 0.5px;
+            transition: all 150ms ease;
+            letter-spacing: 1px;
+            box-shadow: 2px 2px 0 var(--shadow);
         }
 
-        .format-btn:hover,
+        .format-btn:hover {
+            border-color: var(--burnt-orange);
+            box-shadow: 3px 3px 0 var(--shadow-strong);
+            transform: translate(-1px, -1px);
+        }
+
         .format-btn.active {
-            background: var(--red);
-            border-color: var(--red);
+            background: var(--olive);
+            color: var(--cream);
+            border-color: var(--olive-dark);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
         }
 
         .quality-control {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 16px;
         }
 
         .quality-label {
-            font-family: 'Nanum Myeongjo', serif;
+            font-family: 'IBM Plex Mono', monospace;
             font-size: 10px;
-            color: var(--gray-light);
+            color: var(--brown);
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
 
         .quality-slider {
-            width: 150px;
+            width: 160px;
         }
 
         .export-btn {
-            width: 140px;
-            height: 50px;
-            background: var(--red);
-            color: var(--white);
-            border: none;
-            border-radius: 8px;
-            font-family: 'Michroma', sans-serif;
-            font-size: 14px;
+            width: 160px;
+            height: 52px;
+            background: linear-gradient(135deg, var(--muted-blue) 0%, #4A6A85 100%);
+            color: var(--cream);
+            border: 2px solid var(--charcoal);
+            border-radius: 3px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 13px;
+            font-weight: 700;
             cursor: pointer;
-            transition: background 200ms ease;
-            letter-spacing: 1px;
+            transition: all 150ms ease;
+            letter-spacing: 2px;
+            text-transform: uppercase;
             margin-left: auto;
+            box-shadow: 4px 4px 0 var(--shadow);
         }
 
         .export-btn:hover {
-            background: var(--red-hover);
+            background: linear-gradient(135deg, #6A8CA9 0%, var(--muted-blue) 100%);
+            box-shadow: 5px 5px 0 var(--shadow-strong);
+            transform: translate(-1px, -1px);
+        }
+
+        .export-btn:active {
+            box-shadow: 2px 2px 0 var(--shadow);
+            transform: translate(2px, 2px);
         }
 
         .export-btn:disabled {
-            background: var(--gray-dark);
+            background: var(--warm-gray);
+            color: var(--cream-dark);
             cursor: not-allowed;
+            border-color: var(--warm-gray);
+            box-shadow: none;
         }
 
         /* Progress Bar */
         .progress-bar {
-            width: 200px;
-            height: 4px;
-            background: var(--gray-darker);
-            border-radius: 2px;
+            width: 220px;
+            height: 6px;
+            background: var(--warm-gray);
+            border: 1px solid var(--brown);
+            border-radius: 1px;
             overflow: hidden;
-            margin-top: 12px;
+            margin-top: 16px;
             display: none;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
         }
 
         .progress-bar.active {
@@ -583,9 +785,9 @@
 
         .progress-fill {
             height: 100%;
-            background: var(--red);
+            background: linear-gradient(90deg, var(--olive) 0%, var(--burnt-orange) 50%, var(--muted-blue) 100%);
             width: 0;
-            transition: width 100ms ease;
+            transition: width 200ms ease;
         }
 
         /* Modal */
@@ -595,7 +797,7 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: rgba(0, 0, 0, 0.9);
+            background: rgba(58, 58, 58, 0.85);
             display: none;
             align-items: center;
             justify-content: center;
@@ -610,93 +812,109 @@
         }
 
         .modal {
-            width: 400px;
+            width: 440px;
             max-height: 80vh;
-            background: var(--black);
-            border: 2px solid var(--white);
-            border-radius: 8px;
-            padding: 24px;
+            background: var(--cream);
+            border: 4px solid var(--charcoal);
+            border-radius: 4px;
+            padding: 32px;
             overflow-y: auto;
+            box-shadow: 0 12px 48px var(--shadow-strong), 0 0 0 8px var(--brown);
         }
 
         .modal-title {
-            font-family: 'Michroma', sans-serif;
+            font-family: 'IBM Plex Mono', monospace;
             font-size: 16px;
-            color: var(--white);
-            margin-bottom: 20px;
-            letter-spacing: 1px;
+            font-weight: 700;
+            color: var(--charcoal);
+            margin-bottom: 24px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border-bottom: 2px dashed var(--warm-gray);
+            padding-bottom: 12px;
         }
 
         .modal-input {
             width: 100%;
-            background: var(--black);
-            color: var(--white);
-            border: 1px solid var(--white);
-            border-radius: 4px;
-            padding: 10px 12px;
-            font-family: 'Commit Mono', monospace;
+            background: var(--cream);
+            color: var(--charcoal);
+            border: 2px solid var(--olive);
+            border-radius: 2px;
+            padding: 12px 14px;
+            font-family: 'IBM Plex Mono', monospace;
             font-size: 12px;
-            margin-bottom: 16px;
+            margin-bottom: 20px;
             outline: none;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+            transition: all 150ms ease;
         }
 
         .modal-input::placeholder {
-            color: var(--gray-dark);
+            color: var(--warm-gray);
         }
 
         .modal-input:focus {
-            border-color: var(--red);
+            border-color: var(--burnt-orange);
+            box-shadow: 0 0 0 3px rgba(212, 121, 59, 0.2);
         }
 
         .modal-buttons {
             display: flex;
-            gap: 12px;
-            margin-top: 24px;
+            gap: 16px;
+            margin-top: 32px;
         }
 
         .modal-btn {
             flex: 1;
-            height: 40px;
-            border-radius: 8px;
-            font-family: 'Michroma', sans-serif;
+            height: 48px;
+            border-radius: 3px;
+            font-family: 'IBM Plex Mono', monospace;
             font-size: 11px;
+            font-weight: 600;
             cursor: pointer;
-            transition: all 200ms ease;
-            letter-spacing: 0.5px;
+            transition: all 150ms ease;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            box-shadow: 3px 3px 0 var(--shadow);
         }
 
         .modal-btn-primary {
-            background: var(--red);
-            color: var(--white);
-            border: none;
+            background: linear-gradient(135deg, var(--burnt-orange) 0%, #C66D32 100%);
+            color: var(--cream);
+            border: 2px solid var(--brown);
         }
 
         .modal-btn-primary:hover {
-            background: var(--red-hover);
+            background: linear-gradient(135deg, #E68541 0%, var(--burnt-orange) 100%);
+            box-shadow: 4px 4px 0 var(--shadow-strong);
+            transform: translate(-1px, -1px);
         }
 
         .modal-btn-secondary {
-            background: transparent;
-            color: var(--white);
-            border: 1px solid var(--white);
+            background: var(--cream);
+            color: var(--charcoal);
+            border: 2px solid var(--olive);
         }
 
         .modal-btn-secondary:hover {
-            border-color: var(--red);
-            color: var(--red);
+            border-color: var(--burnt-orange);
+            box-shadow: 4px 4px 0 var(--shadow-strong);
+            transform: translate(-1px, -1px);
         }
 
         /* User Badge */
         .user-badge {
             display: inline-block;
-            background: var(--red);
-            color: var(--white);
-            font-family: 'Michroma', sans-serif;
+            background: var(--muted-blue);
+            color: var(--cream);
+            font-family: 'IBM Plex Mono', monospace;
             font-size: 8px;
-            padding: 2px 6px;
-            border-radius: 3px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 2px;
             margin-left: 8px;
-            letter-spacing: 0.5px;
+            letter-spacing: 1px;
+            border: 1px solid var(--charcoal);
         }
 
         /* Mobile Responsiveness */
@@ -713,7 +931,7 @@
                 width: 100%;
                 height: 60vh;
                 border-right: none;
-                border-top: 1px solid var(--white);
+                border-top: 3px solid var(--brown);
                 padding: 20px;
                 transform: translateY(calc(60vh - 60px));
                 z-index: 200;
@@ -724,13 +942,13 @@
             }
 
             .slider::-webkit-slider-thumb {
-                width: 24px;
-                height: 24px;
+                width: 28px;
+                height: 28px;
             }
 
             .slider::-moz-range-thumb {
-                width: 24px;
-                height: 24px;
+                width: 28px;
+                height: 28px;
             }
 
             .upload-area {
@@ -765,7 +983,7 @@
         <div class="sidebar" id="sidebar">
             <!-- Film Presets -->
             <div class="presets-container">
-                <div class="section-header">FILM PRESETS</div>
+                <div class="section-header">Film Presets</div>
                 <div id="presets-list"></div>
             </div>
 
@@ -773,11 +991,11 @@
 
             <!-- Adjustments -->
             <div class="adjustments-container">
-                <div class="section-header">ADJUSTMENTS</div>
+                <div class="section-header">Adjustments</div>
 
                 <!-- Grain Section -->
                 <div class="accordion-section">
-                    <div class="accordion-header" data-section="grain">GRAIN</div>
+                    <div class="accordion-header" data-section="grain">Grain</div>
                     <div class="accordion-content" id="grain-section">
                         <div class="control-group">
                             <label class="control-label">Intensity</label>
@@ -797,13 +1015,13 @@
                                 <option value="dust">Dust</option>
                             </select>
                         </div>
-                        <canvas class="grain-preview" id="grain-preview" width="40" height="40"></canvas>
+                        <canvas class="grain-preview" id="grain-preview" width="48" height="48"></canvas>
                     </div>
                 </div>
 
                 <!-- Color Grading Section -->
                 <div class="accordion-section">
-                    <div class="accordion-header" data-section="color">COLOR GRADING</div>
+                    <div class="accordion-header" data-section="color">Color Grading</div>
                     <div class="accordion-content" id="color-section">
                         <div class="control-group">
                             <label class="control-label">Temperature</label>
@@ -834,7 +1052,7 @@
 
                 <!-- Contrast & Exposure Section -->
                 <div class="accordion-section">
-                    <div class="accordion-header" data-section="exposure">CONTRAST & EXPOSURE</div>
+                    <div class="accordion-header" data-section="exposure">Contrast & Exposure</div>
                     <div class="accordion-content" id="exposure-section">
                         <div class="control-group">
                             <label class="control-label">Contrast</label>
@@ -861,7 +1079,7 @@
 
                 <!-- Vignette Section -->
                 <div class="accordion-section">
-                    <div class="accordion-header" data-section="vignette">VIGNETTE</div>
+                    <div class="accordion-header" data-section="vignette">Vignette</div>
                     <div class="accordion-content" id="vignette-section">
                         <div class="control-group">
                             <label class="control-label">Enable</label>
@@ -884,7 +1102,7 @@
 
                 <!-- Effects Section -->
                 <div class="accordion-section">
-                    <div class="accordion-header" data-section="effects">EFFECTS</div>
+                    <div class="accordion-header" data-section="effects">Effects</div>
                     <div class="accordion-content" id="effects-section">
                         <div class="control-group">
                             <label class="control-label">Halation</label>
@@ -900,7 +1118,7 @@
                 </div>
             </div>
 
-            <button class="create-profile-btn" id="create-profile-btn">CREATE PROFILE</button>
+            <button class="create-profile-btn" id="create-profile-btn">Create Profile</button>
         </div>
 
         <!-- Main Content -->
@@ -908,7 +1126,7 @@
             <!-- Preview Area -->
             <div class="preview-container">
                 <div class="upload-area" id="upload-area">
-                    <div class="upload-icon">⬆</div>
+                    <div class="upload-icon">▲</div>
                     <div class="upload-text">UPLOAD IMAGE</div>
                     <div class="upload-subtext">Drag & drop or click to select</div>
                 </div>
@@ -921,7 +1139,7 @@
 
             <!-- Export Section -->
             <div class="export-section">
-                <div class="export-header">EXPORT</div>
+                <div class="export-header">Export Controls</div>
                 <div class="export-controls">
                     <div class="format-selector">
                         <button class="format-btn active" data-format="jpg">JPG</button>
@@ -933,7 +1151,7 @@
                         <input type="range" class="slider quality-slider" id="export-quality" min="1" max="100" value="90">
                         <span class="slider-value" id="export-quality-value">90</span>
                     </div>
-                    <button class="export-btn" id="export-btn" disabled>EXPORT</button>
+                    <button class="export-btn" id="export-btn" disabled>Export</button>
                 </div>
                 <div class="progress-bar" id="progress-bar">
                     <div class="progress-fill" id="progress-fill"></div>
@@ -952,8 +1170,8 @@
                 <option value="">None</option>
             </select>
             <div class="modal-buttons">
-                <button class="modal-btn modal-btn-secondary" id="cancel-btn">CANCEL</button>
-                <button class="modal-btn modal-btn-primary" id="save-profile-btn">SAVE PROFILE</button>
+                <button class="modal-btn modal-btn-secondary" id="cancel-btn">Cancel</button>
+                <button class="modal-btn modal-btn-primary" id="save-profile-btn">Save Profile</button>
             </div>
         </div>
     </div>
@@ -967,112 +1185,112 @@
             {
                 id: 'imax',
                 name: 'IMAX 70mm',
-                description: 'Extreme contrast, bold grain, warm-cool separation',
-                grainIntensity: 80,
-                grainSize: 5,
-                grainType: 'angular',
-                temperature: 15,
-                tint: -5,
-                contrast: 75,
-                exposure: 5,
-                shadows: 10,
-                highlights: -10,
+                description: 'Butter-yellow highlights, cyan shadows, barely any grain',
+                grainIntensity: 8,
+                grainSize: 1,
+                grainType: 'round',
+                temperature: 8,
+                tint: 0,
+                contrast: 52,
+                exposure: 3,
+                shadows: -8,
+                highlights: 8,
                 vignetteEnabled: false,
                 vignetteIntensity: 0,
                 vignetteFeather: 50,
                 halation: 0,
-                dust: 5,
+                dust: 0,
                 colorGrade: {
-                    shadows: { r: 1.2, g: 0.95, b: 0.8 },
+                    shadows: { r: 0.92, g: 0.95, b: 1.08 },
                     midtones: { r: 1.0, g: 1.0, b: 1.0 },
-                    highlights: { r: 0.9, g: 1.0, b: 1.1 }
+                    highlights: { r: 1.12, g: 1.08, b: 0.95 }
                 }
             },
             {
                 id: 'kodak-gold',
                 name: 'Kodak Gold 200',
-                description: 'Warm, smooth, vibrant yellows',
-                grainIntensity: 40,
+                description: 'Warm yellows with blue undertones, soft & glowing, visible grain',
+                grainIntensity: 52,
                 grainSize: 3,
                 grainType: 'round',
-                temperature: 20,
-                tint: 5,
-                contrast: 55,
-                exposure: 0,
-                shadows: 5,
-                highlights: 0,
+                temperature: 12,
+                tint: 2,
+                contrast: 48,
+                exposure: 2,
+                shadows: 3,
+                highlights: 2,
                 vignetteEnabled: true,
-                vignetteIntensity: 20,
-                vignetteFeather: 60,
+                vignetteIntensity: 15,
+                vignetteFeather: 70,
                 halation: 0,
                 dust: 0,
                 colorGrade: {
-                    shadows: { r: 1.1, g: 1.0, b: 0.85 },
-                    midtones: { r: 1.05, g: 1.0, b: 0.9 },
-                    highlights: { r: 1.0, g: 1.0, b: 0.95 }
+                    shadows: { r: 1.06, g: 1.02, b: 0.96 },
+                    midtones: { r: 1.08, g: 1.04, b: 0.94 },
+                    highlights: { r: 1.05, g: 1.03, b: 0.98 }
                 }
             },
             {
                 id: 'cinestill',
                 name: 'CineStill 800T',
-                description: 'Tungsten-balanced, cinematic, fine grain',
-                grainIntensity: 30,
+                description: 'Tungsten balanced, signature red halation glow, cool tones',
+                grainIntensity: 28,
                 grainSize: 2,
                 grainType: 'round',
-                temperature: -15,
-                tint: -10,
-                contrast: 60,
+                temperature: -18,
+                tint: -8,
+                contrast: 54,
                 exposure: 0,
-                shadows: -5,
-                highlights: 5,
+                shadows: -3,
+                highlights: 4,
                 vignetteEnabled: false,
                 vignetteIntensity: 0,
                 vignetteFeather: 50,
-                halation: 25,
+                halation: 45,
                 dust: 0,
                 colorGrade: {
-                    shadows: { r: 0.85, g: 0.9, b: 1.0 },
-                    midtones: { r: 0.95, g: 0.95, b: 1.0 },
-                    highlights: { r: 1.0, g: 1.0, b: 1.05 }
+                    shadows: { r: 0.88, g: 0.92, b: 1.08 },
+                    midtones: { r: 0.94, g: 0.96, b: 1.04 },
+                    highlights: { r: 0.98, g: 0.98, b: 1.02 }
                 }
             },
             {
                 id: 'portra',
                 name: 'Portra 400',
-                description: 'Neutral, fine grain, excellent skin tones',
-                grainIntensity: 25,
-                grainSize: 2,
+                description: 'World\'s finest grain at 400 speed, neutral, creamy highlights',
+                grainIntensity: 18,
+                grainSize: 1,
                 grainType: 'round',
-                temperature: 5,
+                temperature: 3,
                 tint: 0,
-                contrast: 45,
+                contrast: 42,
                 exposure: 0,
-                shadows: 0,
-                highlights: 0,
+                shadows: 2,
+                highlights: 3,
                 vignetteEnabled: false,
                 vignetteIntensity: 0,
                 vignetteFeather: 50,
                 halation: 0,
                 dust: 0,
                 colorGrade: {
-                    shadows: { r: 1.0, g: 1.0, b: 0.98 },
-                    midtones: { r: 1.0, g: 1.0, b: 1.0 },
-                    highlights: { r: 1.0, g: 1.0, b: 1.0 }
+                    shadows: { r: 1.02, g: 1.0, b: 0.98 },
+                    midtones: { r: 1.02, g: 1.01, b: 0.99 },
+                    highlights: { r: 1.03, g: 1.02, b: 1.0 }
                 }
             },
             {
                 id: 'trix',
                 name: 'Tri-X 400 (B&W)',
-                description: 'High contrast B&W, bold grain',
-                grainIntensity: 60,
-                grainSize: 4,
-                grainType: 'angular',
+                description: 'Fine grain, rich blacks, beautiful contrasty midtones',
+                grainIntensity: 35,
+                grainSize: 2,
+                grainType: 'round',
                 temperature: 0,
                 tint: 0,
-                contrast: 80,
+                contrast: 58,
                 exposure: 0,
-                shadows: -10,
-                highlights: -5,
+                shadows: -5,
+                highlights: 4,
                 vignetteEnabled: false,
                 vignetteIntensity: 0,
                 vignetteFeather: 50,
@@ -1088,25 +1306,25 @@
             {
                 id: 'ektar',
                 name: 'Ektar 100',
-                description: 'Hyper-saturated, fine grain, extreme colors',
-                grainIntensity: 15,
+                description: 'Ultra-vivid saturation, finest grain, deep contrast',
+                grainIntensity: 5,
                 grainSize: 1,
                 grainType: 'round',
-                temperature: 10,
-                tint: 0,
-                contrast: 70,
-                exposure: 5,
-                shadows: 0,
-                highlights: 5,
+                temperature: 2,
+                tint: -1,
+                contrast: 65,
+                exposure: 3,
+                shadows: -4,
+                highlights: 6,
                 vignetteEnabled: false,
                 vignetteIntensity: 0,
                 vignetteFeather: 50,
                 halation: 0,
                 dust: 0,
                 colorGrade: {
-                    shadows: { r: 1.15, g: 1.05, b: 0.95 },
-                    midtones: { r: 1.2, g: 1.1, b: 1.0 },
-                    highlights: { r: 1.1, g: 1.05, b: 1.0 }
+                    shadows: { r: 1.18, g: 1.08, b: 0.96 },
+                    midtones: { r: 1.22, g: 1.12, b: 1.02 },
+                    highlights: { r: 1.15, g: 1.10, b: 1.05 }
                 }
             }
         ];
@@ -1318,17 +1536,17 @@
 
             uploadArea.addEventListener('dragover', (e) => {
                 e.preventDefault();
-                uploadArea.style.borderColor = 'var(--red)';
+                uploadArea.style.borderColor = 'var(--burnt-orange)';
             });
 
             uploadArea.addEventListener('dragleave', () => {
-                uploadArea.style.borderColor = 'var(--white)';
+                uploadArea.style.borderColor = 'var(--brown)';
             });
 
             uploadArea.addEventListener('drop', (e) => {
                 e.preventDefault();
                 console.log('File dropped');
-                uploadArea.style.borderColor = 'var(--white)';
+                uploadArea.style.borderColor = 'var(--brown)';
                 const file = e.dataTransfer.files[0];
                 if (file) {
                     console.log('Dropped file:', file.name, file.type, file.size);
@@ -1482,10 +1700,10 @@
             const previewCanvas = document.getElementById('grain-preview');
             const previewCtx = previewCanvas.getContext('2d');
 
-            previewCtx.fillStyle = '#000000';
-            previewCtx.fillRect(0, 0, 40, 40);
+            previewCtx.fillStyle = '#3A3A3A';
+            previewCtx.fillRect(0, 0, 48, 48);
 
-            applyGrain(previewCtx, 40, 40, state.settings.grainIntensity, state.settings.grainSize, state.settings.grainType);
+            applyGrain(previewCtx, 48, 48, state.settings.grainIntensity, state.settings.grainSize, state.settings.grainType);
         }
 
         // Load image
